@@ -1,0 +1,39 @@
+model Booking {
+  id        String        @id @default(uuid(7))
+  playerId  String
+  player    User          @relation(fields: [playerId], references: [id])
+  turfId    String
+  turf      Turf          @relation(fields: [turfId], references: [id])
+  date      DateTime      @db.Date
+  startHour Int
+  amount    Int
+  status    BookingStatus @default(PENDING)
+  expiresAt DateTime?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  payment Payment?
+  review  Review?
+
+  @@unique([turfId, date, startHour], where: raw("status <> 'CANCELLED'"), map: "booking_active_slot_key")
+  @@index([playerId])
+  @@index([status])
+  @@map("booking")
+}
+
+model Payment {
+  id                    String        @id @default(uuid(7))
+  bookingId             String        @unique
+  booking               Booking       @relation(fields: [bookingId], references: [id])
+  amount                Int
+  currency              String        @default("bdt")
+  status                PaymentStatus @default(UNPAID)
+  stripeSessionId       String?       @unique
+  stripePaymentIntentId String?       @unique
+  paidAt                DateTime?
+  refundedAt            DateTime?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  @@map("payment")
+}

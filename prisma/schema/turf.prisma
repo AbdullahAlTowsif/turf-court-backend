@@ -1,0 +1,44 @@
+model Turf {
+  id           String    @id @default(uuid(7))
+  ownerId      String
+  owner        User      @relation(fields: [ownerId], references: [id])
+  name         String
+  description  String
+  location     String
+  city         String
+  sportType    SportType
+  pricePerHour Int
+  openHour     Int
+  closeHour    Int
+  imageUrl     String?
+  isDeleted    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  bookings Booking[]
+  reviews  Review[]
+
+  @@index([ownerId])
+  @@index([city])
+  @@index([sportType])
+  @@index([pricePerHour])
+  @@map("turf")
+}
+
+model Review {
+  id        String   @id @default(uuid(7))
+  bookingId String   @unique
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+  playerId  String
+  player    User     @relation(fields: [playerId], references: [id])
+  turfId    String
+  turf      Turf     @relation(fields: [turfId], references: [id])
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([turfId])
+  @@index([playerId])
+  @@map("review")
+}

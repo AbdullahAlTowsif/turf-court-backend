@@ -1,0 +1,32 @@
+enum Role {
+    PLAYER
+    OWNER
+    ADMIN
+}
+
+enum UserStatus {
+    ACTIVE
+    BLOCKED
+    DELETED
+}
+
+enum SportType {
+    FOOTBALL
+    CRICKET
+    BADMINTON
+}
+
+enum BookingStatus {
+    PENDING
+    PAID
+    APPROVED
+    COMPLETED
+    CANCELLED
+}
+
+enum PaymentStatus {
+    UNPAID
+    PAID
+    REFUNDED
+    FAILED
+}
