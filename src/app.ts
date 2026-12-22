@@ -4,10 +4,15 @@ import { envVars } from "./app/config/env";
 import { indexRoutes } from "./app/routes";
 import { notFound } from "./app/middlewares/notFound";
 import { globalErrorHandler } from "./app/middlewares/globalErrorHandler";
+import { toNodeHandler } from "better-auth/node";
+import cookieParser from "cookie-parser";
+import { auth } from "./app/lib/auth";
 
 const app = express();
 
 app.use(cors({ origin: envVars.FRONTEND_URL, credentials: true }));
+app.get("/api/auth/callback/google", toNodeHandler(auth));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

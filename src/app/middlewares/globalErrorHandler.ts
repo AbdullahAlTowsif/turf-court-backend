@@ -8,6 +8,7 @@ import AppError from "../errorHelpers/AppError";
 import { handlePrismaClientKnownRequestError, handlePrismaClientUnknownError, handlePrismaClientValidationError, handlerPrismaClientInitializationError, handlerPrismaClientRustPanicError } from "../errorHelpers/handlePrismaErrors";
 import { handleZodError } from "../errorHelpers/handleZodError";
 import { TErrorResponse, TErrorSources } from "../interfaces/error.interface";
+import { APIError } from "better-auth/api";
 
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,6 +69,11 @@ export const globalErrorHandler = async (err: any, req: Request, res: Response, 
                 message: err.message
             }
         ]
+    } else if (err instanceof APIError) {
+        statusCode = err.statusCode;
+        message = err.body?.message ?? err.message;
+        stack = err.stack;
+        errorSources = [{ path: "", message }];
     }
     else if (err instanceof Error) {
         statusCode = status.INTERNAL_SERVER_ERROR;
