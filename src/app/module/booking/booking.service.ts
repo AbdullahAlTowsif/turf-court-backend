@@ -9,6 +9,7 @@ import { slotTime, todayInDhaka } from "../../utils/date";
 import { getMeta } from "../../utils/pagination";
 import { IOptions, paginationHelper } from "../../utils/paginationHelper";
 import { BookingValidation } from "./booking.validation";
+import { PaymentService } from "../payment/payment.service";
 
 type CreatePayload = z.infer<typeof BookingValidation.create>;
 type ListQuery = z.infer<typeof BookingValidation.listQuery>;
@@ -308,7 +309,7 @@ const completeBooking = async (id: string, user: IRequestUser) => {
     return prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
 };
 
-// 7. Cancel a booking
+// 7. Cancel a booking and refund the payment
 const cancelBooking = async (id: string, user: IRequestUser) => {
     // Step 1: free the slots of unpaid bookings whose hold time is over
     await prisma.booking.updateMany({
@@ -335,24 +336,32 @@ const cancelBooking = async (id: string, user: IRequestUser) => {
         throw new AppError(status.NOT_FOUND, "Booking not found");
     }
 
-    // Step 4: decide which statuses this user can cancel
-    let allowedStatuses: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.PAID];
+    // Step 4: was it cancelled before, but the money not refunded?
+    const needsRefundRetry =
+        booking.status === BookingStatus.CANCELLED && booking.payment?.status === "PAID";
 
-    if (user.role === Role.OWNER) {
-        allowedStatuses = [BookingStatus.PAID]; // an owner can only reject a paid booking
+    // Step 5: if this is not a retry, cancel the booking first
+    if (!needsRefundRetry) {
+        let allowedStatuses: BookingStatus[] = [BookingStatus.PENDING, BookingStatus.PAID];
+
+        if (user.role === Role.OWNER) {
+            allowedStatuses = [BookingStatus.PAID]; // an owner can only reject a paid booking
+        }
+
+        const result = await prisma.booking.updateMany({
+            where: { id, status: { in: allowedStatuses } },
+            data: { status: BookingStatus.CANCELLED },
+        });
+
+        if (result.count === 0) {
+            throw new AppError(status.CONFLICT, "This booking cannot be marked as CANCELLED");
+        }
     }
 
-    // Step 5: change the status, only if the current status allows it
-    const result = await prisma.booking.updateMany({
-        where: { id, status: { in: allowedStatuses } },
-        data: { status: BookingStatus.CANCELLED },
-    });
+    // Step 6: refund the money
+    await PaymentService.refundBooking(id);
 
-    if (result.count === 0) {
-        throw new AppError(status.CONFLICT, "This booking cannot be marked as CANCELLED");
-    }
-
-    // Step 6: return the updated booking
+    // Step 7: return the updated booking
     return prisma.booking.findUniqueOrThrow({ where: { id }, include: bookingInclude });
 };
 

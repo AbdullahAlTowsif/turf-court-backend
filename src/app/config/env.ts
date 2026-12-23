@@ -19,10 +19,8 @@ interface EnvConfig {
     ADMIN_PASSWORD: string;
     GOOGLE_CLIENT_ID: string;
     GOOGLE_CLIENT_SECRET: string;
-    // STRIPE: {
-    //     STRIPE_SECRET_KEY: string;
-    //     STRIPE_WEBHOOK_SECRET: string;
-    // },
+    STRIPE_SECRET_KEY: string;
+    STRIPE_WEBHOOK_SECRET: string;
 }
 
 const loadEnvVariables = (): EnvConfig => {
@@ -41,8 +39,8 @@ const loadEnvVariables = (): EnvConfig => {
         'ADMIN_PASSWORD',
         'GOOGLE_CLIENT_ID',
         'GOOGLE_CLIENT_SECRET',
-        // 'STRIPE_SECRET_KEY',
-        // 'STRIPE_WEBHOOK_SECRET',
+        'STRIPE_SECRET_KEY',
+        'STRIPE_WEBHOOK_SECRET',
     ];
 
     requiredEnvVars.forEach((envVar) => {
@@ -66,10 +64,8 @@ const loadEnvVariables = (): EnvConfig => {
         ADMIN_PASSWORD: process.env.ADMIN_PASSWORD as string,
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
         GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
-        // STRIPE: {
-        //     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
-        //     STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string
-        // },
+        STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY as string,
+        STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET as string
     }
 }
 
