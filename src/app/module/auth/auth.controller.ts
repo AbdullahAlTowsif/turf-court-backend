@@ -77,7 +77,7 @@ const googleLogin = catchAsync(async (req: Request, res: Response) => {
     const { headers, response } = await auth.api.signInSocial({
         body: {
             provider: "google",
-            callbackURL: `${envVars.BETTER_AUTH_URL}/api/v1/auth/google/success?redirect=${redirect}`,
+            callbackURL: `${envVars.BETTER_AUTH_URL}/api/auth/callback/google?redirect=${redirect}`,
             errorCallbackURL: `${envVars.FRONTEND_URL}/login`,
             disableRedirect: true,
         },
