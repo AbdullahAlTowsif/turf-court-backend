@@ -79,19 +79,9 @@ const refresh = async (refreshToken?: string, sessionToken?: string) => {
 };
 
 const logout = async (sessionToken?: string) => {
-    const result = await auth.api.signOut({
-        headers: new Headers({
-            Authorization: `Bearer ${sessionToken}`
-        })
-    })
-
-    return result;
+    if (sessionToken) {
+        await prisma.session.deleteMany({ where: { token: sessionToken } });
+    }
 };
-
-// const logout = async (sessionToken?: string) => {
-//     if (sessionToken) {
-//         await prisma.session.deleteMany({ where: { token: sessionToken } });
-//     }
-// };
 
 export const AuthService = { register, login, googleSuccess, getMe, refresh, logout };
