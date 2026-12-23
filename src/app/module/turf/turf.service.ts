@@ -38,7 +38,17 @@ const findTurfs = async (baseWhere: Prisma.TurfWhereInput, filters: Filters, opt
             : {}),
     };
 
-    const [turfs, total] = await prisma.$transaction([
+    // const [turfs, total] = await prisma.$transaction([
+    //     prisma.turf.findMany({
+    //         where,
+    //         // id breaks ties, so pages don't overlap
+    //         orderBy: [{ [sortBy]: sortOrder as Prisma.SortOrder }, { id: "asc" }],
+    //         skip,
+    //         take: limit,
+    //     }),
+    //     prisma.turf.count({ where }),
+    // ]);
+    const [turfs, total] = await Promise.all([
         prisma.turf.findMany({
             where,
             // id breaks ties, so pages don't overlap
